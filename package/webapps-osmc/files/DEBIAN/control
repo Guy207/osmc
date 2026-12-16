@@ -3,7 +3,7 @@ Package: webapps-osmc
 Version: 1.0.0
 Section: web
 Essential: No
-Depends: python3, python3-evdev, cage, chromium, mediacenter-osmc, sudo
+Depends: python3, python3-evdev, cage, chromium, kodi, sudo
 Architecture: all
 Priority: optional
 Maintainer: Guy207 <lazizmuradov@gmail.com>
