@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<settings>
+  <category label="Account">
+    <setting id="email" type="text" label="Cync email (primary account)" default=""/>
+    <setting id="password" type="text" option="hidden" label="Cync password" default=""/>
+    <setting type="lsep" label="The server restarts by itself when you press OK."/>
+  </category>
+  <category label="Web page">
+    <setting id="port" type="number" label="Port (not 8080: Kodi uses it)" default="8090"/>
+    <setting id="token" type="text" label="Access token (optional, protects the page)" default=""/>
+    <setting type="lsep" label="With a token, open http://this-box:8090/?token=YOUR-TOKEN"/>
+  </category>
+  <category label="Server">
+    <setting type="action" label="Enter the 2FA code Cync emailed you" action="RunScript(script.cync,code)"/>
+    <setting type="action" label="Restart server" action="RunScript(script.cync,restart)"/>
+    <setting type="action" label="Kill server (stays off until Start)" action="RunScript(script.cync,kill)"/>
+    <setting type="action" label="Start server" action="RunScript(script.cync,start)"/>
+    <setting type="action" label="Reset (forget the Cync login, sign in again)" action="RunScript(script.cync,reset)"/>
+  </category>
+</settings>

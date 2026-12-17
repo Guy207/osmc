@@ -1,0 +1,16 @@
+#!/bin/bash
+
+if [ "$1" = "configure" ]; then
+	chmod 0440 /etc/sudoers.d/cync-osmc
+	install -d -o osmc -g osmc -m 0755 /opt/cync-osmc
+	install -d -o osmc -g osmc -m 0700 /home/osmc/.cync-osmc
+	systemctl daemon-reload
+	systemctl enable cync-osmc-addon.service >/dev/null 2>&1
+	systemctl restart --no-block cync-osmc-addon.service >/dev/null 2>&1
+	# Always on, unless it was switched off with "Kill" in the add-on
+	if [ ! -e /home/osmc/.cync-osmc/killed ]; then
+		systemctl enable cync-osmc.service >/dev/null 2>&1
+		systemctl restart --no-block cync-osmc.service >/dev/null 2>&1
+	fi
+fi
+exit 0

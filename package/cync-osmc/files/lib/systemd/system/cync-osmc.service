@@ -1,0 +1,16 @@
+[Unit]
+Description=Cync lights web server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=osmc
+Environment=CYNC_SESSION=/home/osmc/.cync-osmc/session.json
+ExecStartPre=/usr/lib/cync-osmc/setup-runtime
+ExecStart=/opt/cync-osmc/venv/bin/python -u /usr/lib/cync-osmc/cync_server.py
+Restart=always
+RestartSec=30
+TimeoutStartSec=30min
+
+[Install]
+WantedBy=multi-user.target

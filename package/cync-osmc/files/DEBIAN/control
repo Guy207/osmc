@@ -1,0 +1,14 @@
+Origin: OSMC
+Package: cync-osmc
+Version: 1.0.0
+Section: misc
+Essential: No
+Depends: python3, python3-pip, kodi, sudo
+Architecture: all
+Priority: optional
+Maintainer: Guy207 <lazizmuradov@gmail.com>
+Description: Control Cync lights from Kodi and any browser on your network
+ Runs a small always-on web server and JSON API for GE Cync lights, rooms and
+ groups (built on pycync), with a "Cync Lights" Kodi add-on for the login,
+ 2FA code, and Kill / Reset / Restart controls. Installs its own Python 3.13
+ in /opt/cync-osmc on first start, because pycync needs it.
