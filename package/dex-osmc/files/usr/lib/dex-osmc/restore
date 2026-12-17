@@ -1,0 +1,13 @@
+#!/bin/bash
+# After a wireless display session: give Wi-Fi back to connman and start Kodi.
+RUN=/run/dex-osmc
+pkill -f "wpa_supplicant .*/usr/lib/dex-osmc/p2p.conf" >/dev/null 2>&1
+pkill -f "dnsmasq .*--dhcp-leasefile=$RUN/" >/dev/null 2>&1
+for dev in $(ls /sys/class/net | grep '^p2p-'); do ip link del "$dev" >/dev/null 2>&1; done
+if [ -e $RUN/wifi-was-on ]; then
+	systemctl start wpa_supplicant.service >/dev/null 2>&1
+	connmanctl enable wifi >/dev/null 2>&1
+fi
+systemctl start mediacenter
+rm -rf $RUN
+exit 0

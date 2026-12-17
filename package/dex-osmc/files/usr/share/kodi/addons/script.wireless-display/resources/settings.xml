@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<settings>
+  <category label="Wireless display">
+    <setting id="name" type="text" label="Name shown on your phone (empty: this box's name)" default=""/>
+    <setting id="resolution" type="labelenum" label="Highest resolution" values="1080p30|720p60|720p30" default="1080p30"/>
+    <setting id="wait" type="number" label="Minutes to wait for a phone before Kodi comes back" default="3"/>
+    <setting type="lsep" label="On Wi-Fi? The box leaves your network while waiting and connected."/>
+  </category>
+</settings>

@@ -1,0 +1,21 @@
+#!/bin/bash
+# Before a wireless display session: close Kodi (it holds the screen and the
+# video decoder) and take the Wi-Fi chip from connman, so the receiver's own
+# wpa_supplicant can run Wi-Fi Direct. restore undoes all of this.
+RUN=/run/dex-osmc
+rm -rf $RUN; mkdir -p $RUN/wpa
+
+systemctl stop mediacenter
+
+# Remember whether Wi-Fi was on, to switch it back on afterwards.
+if connmanctl technologies 2>/dev/null \
+	| awk '/technology\/wifi/{w=1} w && /Powered/{print $3; exit}' | grep -q True; then
+	touch $RUN/wifi-was-on
+fi
+connmanctl disable wifi >/dev/null 2>&1
+systemctl stop wpa_supplicant.service >/dev/null 2>&1
+pkill -x wpa_supplicant >/dev/null 2>&1
+sleep 1
+rfkill unblock wifi >/dev/null 2>&1
+ip link set wlan0 up
+exit 0
