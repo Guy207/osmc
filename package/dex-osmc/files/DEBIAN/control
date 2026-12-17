@@ -1,0 +1,13 @@
+Origin: OSMC
+Package: dex-osmc
+Version: 1.0.0
+Section: video
+Essential: No
+Depends: python3, kodi, sudo, wpasupplicant, dnsmasq-base, rfkill, iproute2, gstreamer1.0-tools, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-libav, gstreamer1.0-alsa, gstreamer1.0-x
+Architecture: all
+Priority: optional
+Maintainer: Guy207 <lazizmuradov@gmail.com>
+Description: Wireless display receiver for Samsung DeX and Smart View (experimental)
+ Adds a "Wireless Display" Kodi add-on. It closes Kodi, makes the box a Wi-Fi
+ Direct (Miracast) display, and plays the phone's screen with the Pi's
+ hardware video decoder. Kodi comes back when the phone disconnects.

@@ -1,0 +1,10 @@
+[Unit]
+Description=Wireless display receiver (Samsung DeX, Smart View, Miracast)
+After=network.target
+
+[Service]
+Type=simple
+ExecStartPre=/usr/lib/dex-osmc/prepare
+ExecStart=/usr/bin/python3 -u /usr/lib/dex-osmc/receiver.py
+ExecStopPost=/usr/lib/dex-osmc/restore
+TimeoutStopSec=20

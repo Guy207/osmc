@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="script.wireless-display" name="Wireless Display" version="1.0.0" provider-name="Guy207">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.script" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Use this box as a wireless screen for Samsung DeX and Smart View</summary>
+    <description lang="en_GB">Closes Kodi and waits for a phone to connect over Wi-Fi Direct (Miracast). On a Galaxy, open the quick panel and tap DeX or Smart View, then choose this box. Kodi comes back when you disconnect. Experimental.</description>
+    <platform>linux</platform>
+  </extension>
+</addon>

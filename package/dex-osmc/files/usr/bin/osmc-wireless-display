@@ -1,0 +1,9 @@
+#!/bin/bash
+# Start or stop the wireless display receiver. Run by the Kodi add-on via sudo.
+#   start   close Kodi and wait for a phone (Kodi comes back afterwards)
+#   stop    end the session now and bring Kodi back
+case "$1" in
+	start) systemctl start --no-block dex-osmc.service ;;
+	stop)  systemctl stop --no-block dex-osmc.service ;;
+	*)     echo "usage: osmc-wireless-display start|stop" >&2; exit 2 ;;
+esac
