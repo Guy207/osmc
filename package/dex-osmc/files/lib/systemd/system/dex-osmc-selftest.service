@@ -1,0 +1,10 @@
+[Unit]
+Description=Wireless display self-test (screen, hardware decoder, HDMI audio)
+Conflicts=dex-osmc.service
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/systemctl stop mediacenter
+ExecStart=/usr/lib/dex-osmc/selftest
+ExecStopPost=/bin/systemctl start mediacenter
+TimeoutStartSec=120

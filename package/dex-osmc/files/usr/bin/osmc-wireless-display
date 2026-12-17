@@ -1,9 +1,18 @@
 #!/bin/bash
 # Start or stop the wireless display receiver. Run by the Kodi add-on via sudo.
-#   start   close Kodi and wait for a phone (Kodi comes back afterwards)
-#   stop    end the session now and bring Kodi back
+#   start     close Kodi and wait for a phone (Kodi comes back afterwards)
+#   stop      end the session now and bring Kodi back
+#   selftest  close Kodi, test the screen, hardware decoder and HDMI audio,
+#             print the results and bring Kodi back (about 30 s)
 case "$1" in
 	start) systemctl start --no-block dex-osmc.service ;;
 	stop)  systemctl stop --no-block dex-osmc.service ;;
-	*)     echo "usage: osmc-wireless-display start|stop" >&2; exit 2 ;;
+	selftest)
+		since=$(date '+%Y-%m-%d %H:%M:%S')
+		echo "Testing: watch the TV (colour bars, a moving ball, then a tone). About 30 s."
+		systemctl start dex-osmc-selftest.service
+		journalctl -u dex-osmc-selftest.service --since "$since" -o cat --no-pager \
+			| grep -vE "^(Starting|Finished|Stopping) |dex-osmc-selftest.service:"
+		;;
+	*)     echo "usage: osmc-wireless-display start|stop|selftest" >&2; exit 2 ;;
 esac

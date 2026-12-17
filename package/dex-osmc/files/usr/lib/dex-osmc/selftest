@@ -1,0 +1,30 @@
+#!/bin/bash
+# Check the screen, the hardware video decoder and HDMI audio without a phone.
+# Run by dex-osmc-selftest.service, which closes Kodi first and restarts it after.
+export GST_DEBUG=2
+GST=${GST:-gst-launch-1.0}
+AUDIO=$(python3 -c 'import sys; sys.path.insert(0, "/usr/lib/dex-osmc"); import receiver; print(receiver.hdmi_audio_device())' 2>/dev/null || echo default)
+failed=0
+
+step() {
+	local name=$1; shift
+	echo "=== $name"
+	timeout 15 $GST "$@" 2>&1 | grep -vE "^(Setting pipeline|Pipeline is|Prerolling|Redistribute|New clock|Got EOS|Execution ended|Freeing pipeline|Setting up)"
+	local rc=${PIPESTATUS[0]}
+	if [ "$rc" = 0 ]; then echo "=== $name: OK"; else echo "=== $name: FAILED (exit $rc)"; failed=1; fi
+}
+
+step "1. screen: colour bars, 3 s" \
+	videotestsrc num-buffers=90 pattern=smpte ! video/x-raw,width=1280,height=720,framerate=30/1 \
+	! kmssink driver-name=vc4
+step "2. hardware decoder: moving ball 720p, 5 s" \
+	videotestsrc num-buffers=150 pattern=ball ! video/x-raw,width=1280,height=720,framerate=30/1,format=I420 \
+	! v4l2h264enc ! "video/x-h264,level=(string)4" ! h264parse ! v4l2h264dec ! kmssink driver-name=vc4
+step "3. hardware decoder: moving ball 1080p (phone size), 5 s" \
+	videotestsrc num-buffers=150 pattern=ball ! video/x-raw,width=1920,height=1080,framerate=30/1,format=I420 \
+	! v4l2h264enc ! "video/x-h264,level=(string)4" ! h264parse ! v4l2h264dec ! kmssink driver-name=vc4
+step "4. HDMI audio ($AUDIO): tone, 2 s" \
+	audiotestsrc num-buffers=100 ! audio/x-raw,rate=48000,channels=2 ! audioconvert ! audioresample \
+	! alsasink device="$AUDIO"
+
+[ $failed = 0 ] && echo "SELF-TEST PASSED" || echo "SELF-TEST FAILED"
