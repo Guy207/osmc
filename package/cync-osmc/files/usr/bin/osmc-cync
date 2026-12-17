@@ -1,0 +1,19 @@
+#!/bin/bash
+# Control the Cync lights server. Run by the Cync Lights Kodi add-on via sudo.
+#   start    turn it on, now and at every boot
+#   kill     stop it now and keep it off (also after reboots) until "start"
+#   restart  restart it, e.g. to pick up new settings (turns it on if off)
+#   reset    forget the saved Cync login, then start fresh (sends a new 2FA email)
+#   status   print "active|inactive|... enabled|disabled"
+UNIT=cync-osmc.service
+SESSION=/home/osmc/.cync-osmc/session.json
+KILLED=/home/osmc/.cync-osmc/killed   # keeps package updates from turning it back on
+
+case "$1" in
+	start)   rm -f "$KILLED"; systemctl enable --now --no-block $UNIT ;;
+	kill)    touch "$KILLED"; systemctl disable --now $UNIT ;;
+	restart) rm -f "$KILLED"; systemctl enable $UNIT 2>/dev/null; systemctl restart --no-block $UNIT ;;
+	reset)   systemctl stop $UNIT; rm -f "$SESSION" "$KILLED"; systemctl enable --now --no-block $UNIT ;;
+	status)  echo "$(systemctl is-active $UNIT) $(systemctl is-enabled $UNIT 2>/dev/null)" ;;
+	*)       echo "usage: osmc-cync start|kill|restart|reset|status" >&2; exit 2 ;;
+esac

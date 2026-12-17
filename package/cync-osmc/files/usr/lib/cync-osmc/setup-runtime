@@ -1,0 +1,27 @@
+#!/bin/bash
+# Make sure /opt/cync-osmc has a Python 3.13 with pycync, which needs 3.13
+# (OSMC's own Python is 3.9). Runs as osmc before every start of
+# cync-osmc.service; does nothing once the runtime is in place.
+set -e
+BASE=/opt/cync-osmc
+PY=$BASE/venv/bin/python
+PYCYNC=0.4.3
+export UV_PYTHON_INSTALL_DIR=$BASE/python UV_CACHE_DIR=$BASE/cache
+
+if [ -x "$PY" ] && [ "$(cat $BASE/.pycync 2>/dev/null)" = "$PYCYNC" ] \
+	&& "$PY" -c "import pycync, aiohttp" 2>/dev/null; then
+	exit 0
+fi
+
+echo "Setting up Python 3.13 and pycync $PYCYNC for Cync (first start, a few minutes)"
+UV=$BASE/uv/bin/uv
+if [ ! -x "$UV" ]; then
+	rm -rf $BASE/uv
+	python3 -m pip install --quiet --disable-pip-version-check --target $BASE/uv uv
+fi
+rm -rf $BASE/venv
+"$UV" venv --quiet --python-preference only-managed --python 3.13 $BASE/venv
+"$UV" pip install --quiet --python "$PY" "pycync==$PYCYNC" "aiohttp>=3.9"
+echo "$PYCYNC" > $BASE/.pycync
+"$UV" cache clean --quiet >/dev/null 2>&1 || true
+echo "Cync runtime ready"
