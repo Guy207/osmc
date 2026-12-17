@@ -212,6 +212,7 @@ class Rtsp:
             ok = " 200 " in start + " "
             log("<- %s reply: %s" % (method or "?", start))
             if method == "SETUP" and ok:
+                log("   transport: %s" % headers.get("transport", "?"))
                 self.session = headers.get("session", "").split(";")[0]
                 self.request("PLAY", self.url)
             elif method == "PLAY" and ok:
@@ -226,6 +227,9 @@ class Rtsp:
         method = start.split(" ", 1)[0]
         params = parse_params(body)
         log("<- %s %s" % (method, "; ".join(params) if params else ""))
+        if method == "SET_PARAMETER":
+            for key, value in params.items():
+                log("   %s: %s" % (key, value))
         if method == "OPTIONS":  # M1, then our M2
             self.respond(headers, [("Public", "org.wfa.wfd1.0, GET_PARAMETER, SET_PARAMETER")])
             self.request("OPTIONS", "*", [("Require", "org.wfa.wfd1.0")])
@@ -262,9 +266,12 @@ class Rtsp:
 # --------------------------------------------------------------------------- #
 # Screen, network and player (separate so the tests can replace them)
 # --------------------------------------------------------------------------- #
-def gst(description):
-    # gst-launch-1.0 takes the pipeline as separate words, like a shell would
-    return subprocess.Popen(["gst-launch-1.0", "-q"] + shlex.split(description))
+def gst(description, verbose=False):
+    # gst-launch-1.0 takes the pipeline as separate words, like a shell would.
+    # Its messages go to the journal: warnings and errors always, and with
+    # verbose the formats each element agreed on (shows how far data got).
+    env = dict(os.environ, GST_DEBUG="2")
+    return subprocess.Popen(["gst-launch-1.0", "-v" if verbose else "-q"] + shlex.split(description), env=env)
 
 
 def show(text):
@@ -297,7 +304,7 @@ def play(aac):
              'd. ! video/x-h264 ! queue ! h264parse ! v4l2h264dec ! kmssink driver-name=vc4 sync=false' % RTP_PORT)
     audio = (' d. ! audio/mpeg ! queue ! aacparse ! avdec_aac ! audioconvert ! audioresample '
              '! alsasink device="%s" sync=false' % hdmi_audio_device()) if aac else ""
-    return gst(video + audio)
+    return gst(video + audio, verbose=True)
 
 
 def start_wpa():
@@ -379,6 +386,7 @@ class Receiver:
         self.rtsp = None
         self.group = None
         self.seen = {}
+        self.rx = (0, 0, 0)  # time, bytes, reports made
 
     # ---- helpers -----------------------------------------------------------
     def screen(self, text):
@@ -510,6 +518,8 @@ class Receiver:
                 rtsp_sock = self.open_rtsp()
                 if not rtsp_sock:
                     return
+            if self.rtsp and self.rtsp.playing:
+                self.report_traffic()
             player = self.procs.get("player")
             if player and player.poll() is not None:
                 log("player stopped (exit %s)" % player.returncode)
@@ -553,6 +563,20 @@ class Receiver:
                 time.sleep(1)
         log("couldn't reach the phone's control port")
         return None
+
+    def report_traffic(self):
+        """Log how much the phone is sending: every 5 s for a minute, then every 30 s."""
+        when, last, count = self.rx
+        now = time.time()
+        if now - when < (5 if count < 12 else 30):
+            return
+        try:
+            total = int(open("/sys/class/net/%s/statistics/rx_bytes" % self.group).read())
+        except (OSError, ValueError, TypeError):
+            return
+        if when:
+            log("receiving %d kbit/s from the phone" % ((total - last) * 8 / 1000 / (now - when)))
+        self.rx = (now, total, count + 1)
 
     def start_player(self):
         aac = "AAC" in self.rtsp.audio.upper()
